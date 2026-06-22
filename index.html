@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plano de Recomposição — Lucas</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --panel:#ffffff; --panel2:#eef2f7; --line:#dde4ee;
+    --txt:#1a2733; --mut:#5f7081; --accent:#103f73; --hi:#1c5e9e;
+    --amber:#BA7517; --teal:#0e9e78; --ok:#15a37f; --warn:#e07a2f; --bad:#d6453f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.55}
+  header{background:linear-gradient(180deg,#103f73,#0c3461);color:#fff;padding:22px 16px;text-align:center}
+  header h1{margin:0;font-size:20px;font-weight:700}
+  header p{margin:6px 0 0;font-size:13px;color:#b9cde2}
+  main{max-width:920px;margin:0 auto;padding:16px 16px 60px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(20,40,70,.05)}
+  h2{font-size:16px;margin:0 0 4px;color:var(--accent)}
+  h3{font-size:14px;margin:16px 0 6px;color:var(--hi)}
+  .sub{color:var(--mut);font-size:13px;margin:0 0 12px}
+  .grid{display:grid;gap:12px}
+  .g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:600px){.g3,.g4{grid-template-columns:1fr 1fr}}
+  .stat{background:var(--panel2);border-radius:10px;padding:12px;text-align:center}
+  .stat .v{font-size:22px;font-weight:700}.stat .l{font-size:11px;color:var(--mut);margin-top:2px}.stat .s{font-size:11px;color:var(--mut);margin-top:3px}
+  .today{background:var(--accent);color:#fff;border:none}.today .v{font-size:30px}.today .l,.today .s{color:#cfe0f1}
+  .picker{display:flex;gap:8px;margin:4px 0 14px}
+  .picker button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:10px;font-weight:600;cursor:pointer;font-size:13px}
+  .picker button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  canvas{width:100%;height:auto;display:block}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mut);margin-bottom:8px}
+  .legend span{display:flex;align-items:center;gap:5px}.ln{width:18px;height:0;display:inline-block}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.4px;position:sticky;top:0;background:var(--panel)}
+  .tbox{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+  tr.wk{background:var(--panel2);font-weight:700}tr.now td{background:#e7f0fa;font-weight:700}
+  .bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .bar .lbl{width:170px;font-size:13px;color:var(--mut)}
+  .bar .track{flex:1;height:18px;background:var(--panel2);border-radius:8px;overflow:hidden}
+  .bar .fill{height:100%}.bar .val{width:64px;text-align:right;font-size:14px;font-weight:600}
+  ul{margin:6px 0;padding-left:20px}li{margin-bottom:7px;font-size:14px}
+  .muted{color:var(--mut);font-size:13px}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:9px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer}
+  .note{background:rgba(28,94,158,.08);border:1px solid rgba(28,94,158,.3);border-radius:10px;padding:11px 13px;font-size:13px;color:#16456f;margin-top:10px}
+  .note.warn{background:rgba(224,122,47,.1);border-color:rgba(224,122,47,.35);color:#8a4a16}
+  .foot{text-align:center;color:var(--mut);font-size:11px;margin-top:8px}
+  b.green{color:var(--ok)}
+  .daytabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0 12px}
+  .daytabs button{flex:0 0 auto;background:var(--panel2);border:1px solid var(--line);color:var(--mut);border-radius:9px;padding:7px 11px;font-size:12px;cursor:pointer;font-weight:600}
+  .daytabs button.active{background:var(--teal);color:#04231b;border-color:var(--teal)}
+  .mwrap{display:flex;gap:8px;justify-content:center;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0}
+  .mwrap svg{width:46%;max-width:150px;height:auto}
+  .ex{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.ex:last-child{border-bottom:none}
+  .ex .nm{font-weight:600;font-size:14px}.ex .sc{color:var(--teal);font-size:12px;font-weight:600}.ex .cue{color:var(--mut);font-size:12px;margin-top:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Plano de recomposição — Lucas</h1>
+  <p>Re-ancorado 22/06/2026 · 71,3 kg · 21,2% gordura · meta 64 kg / 11% em 24/09/2026</p>
+</header>
+<main>
+
+  <div class="card">
+    <h2>Progresso desde o início</h2>
+    <div class="sub">15/06 → 22/06 · 1 semana · 3 musculação + 3 bike</div>
+    <div class="grid g4">
+      <div class="stat"><div class="v" style="color:var(--ok)">▼ 2,5</div><div class="l">Peso (kg)</div><div class="s">73,8 → 71,3</div></div>
+      <div class="stat"><div class="v" style="color:var(--ok)">▼ 1,3</div><div class="l">Gordura (pp)</div><div class="s">22,5% → 21,2%</div></div>
+      <div class="stat" style="border:2px solid var(--ok)"><div class="v" style="color:var(--ok)">▲ 0,7</div><div class="l">Massa muscular (pp)</div><div class="s">40,6% → 41,3%</div></div>
+      <div class="stat"><div class="v" style="color:var(--ok)">▼ 0,5</div><div class="l">Gordura visceral</div><div class="s">9,5 → 9,0</div></div>
+    </div>
+    <h3>De onde vieram os 2,5 kg</h3>
+    <div class="bar"><div class="lbl">Gordura real</div><div class="track"><div class="fill" style="width:60%;background:var(--ok)"></div></div><div class="val">−1,5 kg</div></div>
+    <div class="bar"><div class="lbl">Água / glicogênio</div><div class="track"><div class="fill" style="width:40%;background:#9fb1c4"></div></div><div class="val">−1,0 kg</div></div>
+    <div class="note">60% do que saiu foi <b>gordura real</b> e o percentual de músculo <b>subiu</b> — os 3 treinos de força estão protegendo a massa magra. Exatamente o que faltava na semana passada.</div>
+  </div>
+
+  <div class="card">
+    <h2>Escolha o ritmo</h2>
+    <div class="sub">A tabela de metas e a "meta de hoje" seguem o plano selecionado. Os gráficos mostram os três.</div>
+    <div class="picker" id="picker">
+      <button data-p="14" class="active">14 semanas<br><span class="muted">otimista</span></button>
+      <button data-p="20">20 semanas<br><span class="muted">recomendado</span></button>
+      <button data-p="26">26 semanas<br><span class="muted">alta confiança</span></button>
+    </div>
+    <div class="grid g4">
+      <div class="stat today"><div class="v" id="t_data">—</div><div class="l">Hoje · dia <span id="t_dia">0</span></div></div>
+      <div class="stat"><div class="v" id="t_peso">—</div><div class="l">Peso-meta de hoje</div><div class="s">±1,2 kg</div></div>
+      <div class="stat"><div class="v" id="t_gord">—</div><div class="l">Gordura-meta de hoje</div><div class="s">±1,2 pp</div></div>
+      <div class="stat"><div class="v" id="t_fim">—</div><div class="l">Data da meta</div><div class="s" id="t_falta"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Curva de peso (kg)</h2>
+    <div class="legend">
+      <span><i class="ln" style="border-top:2px dashed var(--amber)"></i>14 sem</span>
+      <span><i class="ln" style="border-top:3px solid var(--hi)"></i>20 sem</span>
+      <span><i class="ln" style="border-top:2px dotted var(--teal)"></i>26 sem</span>
+      <span><i class="ln" style="border-top:2px dashed #999"></i>meta</span>
+      <span><i class="ln" style="border-top:2px solid #cdd6e1"></i>faixa de confiança</span>
+    </div>
+    <canvas id="cPeso" height="260"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>Curva de gordura corporal (%)</h2>
+    <canvas id="cGord" height="260"></canvas>
+    <div class="note warn">As curvas assumem que você <b>mantém ~57 kg de massa magra</b> (treino + proteína). Sem isso, o peso desce mas a gordura empaca acima de 11%.</div>
+  </div>
+
+  <div class="card">
+    <h2>Meta dia a dia <span class="muted" id="planoTit"></span></h2>
+    <div class="sub">Seu alvo para cada dia. A linha de hoje fica destacada.</div>
+    <button class="btn" id="csvBtn" style="margin-bottom:12px">⤓ Baixar CSV</button>
+    <div class="tbox"><table id="dayTable"><thead><tr><th>Data</th><th>Dia</th><th>Sem</th><th>Peso-meta</th><th>Gordura-meta</th></tr></thead><tbody id="dayBody"></tbody></table></div>
+  </div>
+
+  <div class="card">
+    <h2>Treinos — só barra livre, halteres e peso do corpo</h2>
+    <div class="sub">Foco: (1) joelho/perna — glúteo, VMO, posterior, amplitude segura · (2) V-shape — deltoide lateral, dorsais largas, cintura enxuta. Faça 3–4 destes treinos por semana + bike.</div>
+    <div class="picker" id="wpick">
+      <button data-w="4" class="active">4 dias</button>
+      <button data-w="5">5 dias</button>
+      <button data-w="6">6 dias</button>
+    </div>
+    <div class="daytabs" id="daytabs"></div>
+    <div id="wkout"></div>
+    <div class="note warn">Joelho (rótula solta): amplitude SEM dor, descida lenta, sem agachamento profundo com carga alta nem saltos. Avalie com fisioterapeuta antes de carga pesada.</div>
+  </div>
+
+  <div class="card">
+    <h2>Cardio / bike</h2>
+    <div class="ex"><div><div class="nm">Zona 2 (consegue conversar) <span class="sc">30–45 min · 3–4×/sem</span></div><div class="cue">Cria o déficit poupando o joelho.</div></div></div>
+    <div class="ex"><div><div class="nm">HIIT opcional <span class="sc">10 × (30s forte / 90s leve)</span></div><div class="cue">1×/semana, baixo impacto.</div></div></div>
+    <div class="ex"><div><div class="nm">Passos <span class="sc">8.000–10.000/dia</span></div></div></div>
+  </div>
+
+  <div class="card">
+    <h2>Alimentação (resumo)</h2>
+    <div class="muted" style="line-height:1.8">
+      ~1.750 kcal/dia · <b>175 g proteína</b> · 55–65 g gordura · 130–150 g carbo · 3–3,5 L água.<br>
+      Café: 3 ovos + 2 claras, 40g aveia, 1 banana. Almoço/jantar: filé mignon, frango ao molho branco ou estrogonofe + arroz + salada (alface, tomate, cebola, azeite medido). Lanche: 2 scoops whey + fruta.<br>
+      Whey + creatina (5 g/dia). 1–2 refeições livres por semana. Pratos cremosos = mais gordura: controle pelo arroz e azeite.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Números ideais (com incerteza)</h2>
+    <div class="grid g3">
+      <div class="stat"><div class="v">~7 kg</div><div class="l">Gordura (massa)</div></div>
+      <div class="stat"><div class="v">~57 kg</div><div class="l">Massa magra a manter</div></div>
+      <div class="stat"><div class="v">63–64 kg</div><div class="l">Peso nos 11% · faixa 62–66</div></div>
+    </div>
+    <p class="muted" style="margin-top:12px">A âncora é a composição, não o peso: ~7 kg de gordura sobre ~57 kg de massa magra. A faixa de 62–66 kg vem do ruído da bioimpedância (hidratação).</p>
+  </div>
+
+  <div class="card">
+    <h2>Em que peso você cruza os 11% (conforme a massa magra)</h2>
+    <div class="bar"><div class="lbl">Preserva músculo (57 kg)</div><div class="track"><div class="fill" style="width:100%;background:var(--hi)"></div></div><div class="val" style="color:var(--hi)">64,0 kg</div></div>
+    <div class="bar"><div class="lbl">Perde 2 kg de músculo</div><div class="track"><div class="fill" style="width:78%;background:#9fb1c4"></div></div><div class="val">61,8 kg</div></div>
+    <div class="bar"><div class="lbl">Perde 4 kg (como 2025)</div><div class="track"><div class="fill" style="width:56%;background:var(--warn)"></div></div><div class="val" style="color:var(--warn)">59,6 kg</div></div>
+  </div>
+
+  <div class="card">
+    <h2>Chance estimada de chegar a 11%</h2>
+    <div class="sub">Com treino e dieta consistentes. Estimativa, não promessa.</div>
+    <div class="bar"><div class="lbl">14 semanas</div><div class="track"><div class="fill" style="width:30%;background:var(--warn)"></div></div><div class="val">~30%</div></div>
+    <div class="bar"><div class="lbl">20 semanas</div><div class="track"><div class="fill" style="width:60%;background:var(--hi)"></div></div><div class="val">~60%</div></div>
+    <div class="bar"><div class="lbl">26 semanas (~6 meses)</div><div class="track"><div class="fill" style="width:80%;background:var(--ok)"></div></div><div class="val">~80%</div></div>
+  </div>
+
+  <div class="card">
+    <h2>Estratégias, em ordem de impacto</h2>
+    <ul>
+      <li><b>Preservar músculo é a meta, não emagrecer.</b> Proteína 175 g+ e musculação 3–4×/semana decidem se os 11% caem nos 64 kg ou nos 60 kg.</li>
+      <li><b>Consistência vence intensidade.</b> Déficit moderado por meses bate corte agressivo abandonado.</li>
+      <li><b>Julgue por média de 7 dias e pelo % de gordura</b>, não pelo peso do dia.</li>
+      <li><b>Reta final e anti-sanfona:</b> diet break a cada 8–10 semanas e reverse diet ao chegar na meta.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Marcos do plano de 14 semanas</h2>
+    <ul>
+      <li><b>Semana 4 (20/07)</b> — ~68,8 kg / ~17,9%</li>
+      <li><b>Semana 7 (10/08)</b> — ~67,0 kg / ~15,5%: bate seu recorde de gordura, com mais músculo.</li>
+      <li><b>Semana 10 (31/08)</b> — ~65,4 kg / ~13,2%: abdômen aparecendo; diet break.</li>
+      <li><b>Semana 13 (21/09)</b> — ~64,1 kg / ~11,2%</li>
+      <li><b>24/09</b> — 64,0 kg / 11,0%: meta.</li>
+    </ul>
+  </div>
+
+  <div class="foot">Documento educativo, gerado a partir do histórico do Lucas. Não substitui médico, nutricionista ou fisioterapeuta.</div>
+</main>
+
+<script>
+"use strict";
+/* ===== modelo / re-âncora ===== */
+var START=new Date(2026,5,22);
+var PLANS={14:94,20:136,26:178};
+var SF=15.1,TF=7.04,SL=56.2,EL=57.0,P=1.2;
+var BAND_W=1.2,BAND_F=1.2;
+var COL={14:"#BA7517",20:"#1c5e9e",26:"#0e9e78"},DASH={14:[6,4],20:[],26:[2,3]};
+var active=14;
+function calc(days){var w=[],pct=[];for(var d=0;d<=days;d++){var fr=1-d/days;var fat=TF+(SF-TF)*Math.pow(fr,P);var lean=SL+(EL-SL)*(d/days);var weight=lean+fat;w.push(weight);pct.push(fat/weight*100);}return{days:days,weight:w,pct:pct};}
+var DATA={14:calc(94),20:calc(136),26:calc(178)};
+function fmtDate(dt){return ("0"+dt.getDate()).slice(-2)+"/"+("0"+(dt.getMonth()+1)).slice(-2)+"/"+dt.getFullYear();}
+function dayDate(d){return new Date(START.getTime()+d*86400000);}
+
+/* ===== treinos (sem aparelhos) ===== */
+function E(nm,sc,cue){return{nm:nm,sc:sc,cue:cue||""};}
+var WK={
+ 4:[
+  {n:"Dia 1 — Costas + Ombro",foco:"V-shape: dorsais + deltoide lateral",m:["lats","upperback","traps","delts","biceps"],ex:[
+   E("Barra fixa pegada aberta (ou remada curvada)","4×6–10","Largura das costas; puxe com os cotovelos."),
+   E("Remada curvada com barra","4×8–10","Puxe para o umbigo, tronco firme."),
+   E("Remada unilateral com halter","3×10","Amplitude grande, sem girar o tronco."),
+   E("Pullover com halter","3×12","Abre a dorsal — substitui a puxada de máquina."),
+   E("Desenvolvimento militar com halteres","3×8","Base de força do ombro."),
+   E("Elevação lateral com halteres","4×12–15","O exercício-chave do V-shape."),
+   E("Crucifixo inverso com halteres","3×15","Deltoide posterior — substitui o face pull.")]},
+  {n:"Dia 2 — Perna / joelho A",foco:"Glúteo + quadríceps",m:["glutes","quads","calves"],ex:[
+   E("Elevação pélvica com barra (hip thrust)","4×10","Aperte o glúteo no topo, 1s."),
+   E("Agachamento goblet com halter","4×10","ADM segura, sem dor no joelho."),
+   E("Afundo reverso com halteres","3×10/perna","Passo para trás poupa a patela."),
+   E("Agachamento c/ calcanhares elevados (cyclist)","3×12","Foca o VMO (porção interna)."),
+   E("Panturrilha em pé com halteres","4×15",""),
+   E("Abdução de quadril deitado (peso do corpo)","3×20","Glúteo médio estabiliza a patela.")]},
+  {n:"Dia 3 — Ombro + Costas",foco:"Largura do topo",m:["delts","traps","lats","upperback"],ex:[
+   E("Desenvolvimento com halteres","4×8",""),
+   E("Elevação lateral com halteres","4×15 (drop no fim)","Estrela do V."),
+   E("Barra fixa (ou remada curvada)","4×8–10","Largura."),
+   E("Remada unilateral com halter","3×10",""),
+   E("Crucifixo inverso com halteres","3×15",""),
+   E("Encolhimento com halteres","3×15","Trapézio sem exagero.")]},
+  {n:"Dia 4 — Perna / joelho B + core",foco:"Posterior + estabilidade",m:["hams","glutes","calves","abs"],ex:[
+   E("Levantamento terra romeno c/ barra (stiff)","4×8","Posterior e glúteo, coluna neutra."),
+   E("Bom-dia com barra","3×10","Reforço de posterior."),
+   E("Agachamento búlgaro com halteres","3×10/perna","Estabilidade unilateral."),
+   E("Elevação pélvica unilateral (peso do corpo)","3×12/perna",""),
+   E("Panturrilha sentado (halter no joelho)","4×15",""),
+   E("Prancha + prancha lateral","3× (40s / 30s)","Core sem engrossar a cintura.")]}
+ ],
+ 5:[
+  {n:"Dia 1 — Costas + bíceps",foco:"Dorsais largas",m:["lats","upperback","biceps"],ex:[
+   E("Barra fixa pegada aberta","4×8",""),E("Remada curvada com barra","4×10",""),
+   E("Remada unilateral com halter","3×10",""),E("Pullover com halter","3×12","Isola a dorsal."),
+   E("Rosca direta com barra","3×10",""),E("Rosca martelo com halteres","2×12","")]},
+  {n:"Dia 2 — Perna / joelho A",foco:"Glúteo + quadríceps",m:["glutes","quads","calves"],ex:[
+   E("Hip thrust com barra","4×10",""),E("Agachamento goblet","4×12",""),
+   E("Afundo reverso com halteres","3×10/perna",""),E("Agachamento cyclist (VMO)","3×12",""),
+   E("Panturrilha em pé com halteres","4×15",""),E("Abdução de quadril deitado","3×20","")]},
+  {n:"Dia 3 — Ombros + core",foco:"Deltoide lateral",m:["delts","traps","abs"],ex:[
+   E("Desenvolvimento com halteres","4×8",""),E("Elevação lateral com halteres","5×12–15","Volume = ombro largo."),
+   E("Elevação lateral inclinado (1 braço)","3×15","Tensão constante."),E("Crucifixo inverso com halteres","4×15",""),
+   E("Prancha + prancha lateral","3×30–40s","Core sem oblíquo pesado.")]},
+  {n:"Dia 4 — Perna / joelho B",foco:"Posterior + estabilidade",m:["hams","glutes","calves"],ex:[
+   E("Levantamento terra romeno c/ barra","4×8",""),E("Agachamento búlgaro com halteres","3×10/perna",""),
+   E("Bom-dia com barra","3×10",""),E("Elevação pélvica unilateral","3×12/perna",""),
+   E("Panturrilha sentado","4×15","")]},
+  {n:"Dia 5 — Peito + costas alta + ombro",foco:"Acabamento do V",m:["chest","upperback","delts","triceps"],ex:[
+   E("Supino inclinado com halteres","4×8","Peito alto."),E("Flexão de braço (peso do corpo)","3×máx",""),
+   E("Remada curvada com barra","3×10","Costas alta."),E("Crucifixo inverso com halteres","4×15",""),
+   E("Elevação lateral com halteres","3×15",""),E("Tríceps testa com barra ou halteres","3×12","")]}
+ ],
+ 6:[
+  {n:"Dia 1 — Costas largura",foco:"Dorsais",m:["lats","upperback","biceps"],ex:[
+   E("Barra fixa","4×8",""),E("Remada curvada com barra","4×10",""),E("Remada unilateral halter","3×10",""),
+   E("Pullover com halter","3×12",""),E("Crucifixo inverso com halteres","3×15","")]},
+  {n:"Dia 2 — Ombro lateral + braços",foco:"Largura + braço",m:["delts","biceps","triceps"],ex:[
+   E("Desenvolvimento com halteres","4×8",""),E("Elevação lateral com halteres","5×15","Estrela do V."),
+   E("Elevação lateral inclinado","3×15",""),E("Rosca direta com barra","3×12",""),E("Tríceps testa","3×12","")]},
+  {n:"Dia 3 — Perna / joelho A",foco:"Glúteo + quadríceps",m:["glutes","quads","calves"],ex:[
+   E("Hip thrust com barra","4×10",""),E("Agachamento goblet","4×12",""),E("Afundo reverso com halteres","3×10/perna",""),
+   E("Agachamento cyclist (VMO)","3×12",""),E("Panturrilha em pé","4×15","")]},
+  {n:"Dia 4 — Costas espessura + peito",foco:"Densidade",m:["upperback","lats","chest"],ex:[
+   E("Remada curvada com barra","4×10",""),E("Remada unilateral halter","3×10",""),
+   E("Supino inclinado com halteres","4×8",""),E("Flexão de braço","3×máx","")]},
+  {n:"Dia 5 — Ombro + core",foco:"Largura + cintura",m:["delts","traps","abs"],ex:[
+   E("Desenvolvimento Arnold com halteres","4×8",""),E("Elevação lateral com halteres","5×15",""),
+   E("Crucifixo inverso com halteres","4×15",""),E("Prancha + prancha lateral","3×40s","Cintura enxuta.")]},
+  {n:"Dia 6 — Perna / joelho B",foco:"Posterior + estabilidade",m:["hams","glutes","calves"],ex:[
+   E("Levantamento terra romeno c/ barra","4×8",""),E("Agachamento búlgaro com halteres","3×10/perna",""),
+   E("Bom-dia com barra","3×10",""),E("Elevação pélvica unilateral","3×12/perna",""),E("Panturrilha sentado","4×15","")]}
+ ]
+};
+var wSplit=4, wDay=0;
+function mSVG(active,view){
+  var off="#cdd6e1",hd="#aab8c6",on="var(--hi)";
+  var c=function(m){return active.indexOf(m)>=0?on:off;};
+  if(view==="front"){return '<svg viewBox="0 0 120 230" xmlns="http://www.w3.org/2000/svg">'
+   +'<circle cx="60" cy="18" r="11" fill="'+hd+'"/><rect x="55" y="28" width="10" height="8" rx="3" fill="'+hd+'"/>'
+   +'<rect x="44" y="36" width="32" height="6" rx="3" fill="'+c("traps")+'"/>'
+   +'<circle cx="40" cy="46" r="9" fill="'+c("delts")+'"/><circle cx="80" cy="46" r="9" fill="'+c("delts")+'"/>'
+   +'<rect x="46" y="44" width="13" height="16" rx="5" fill="'+c("chest")+'"/><rect x="61" y="44" width="13" height="16" rx="5" fill="'+c("chest")+'"/>'
+   +'<rect x="30" y="50" width="9" height="24" rx="4" fill="'+c("biceps")+'"/><rect x="81" y="50" width="9" height="24" rx="4" fill="'+c("biceps")+'"/>'
+   +'<rect x="48" y="62" width="24" height="26" rx="5" fill="'+c("abs")+'"/>'
+   +'<rect x="38" y="92" width="20" height="40" rx="8" fill="'+c("quads")+'"/><rect x="62" y="92" width="20" height="40" rx="8" fill="'+c("quads")+'"/>'
+   +'<rect x="41" y="150" width="15" height="34" rx="6" fill="'+c("calves")+'"/><rect x="64" y="150" width="15" height="34" rx="6" fill="'+c("calves")+'"/>'
+   +'<text x="60" y="224" font-size="9" fill="#7b8da0" text-anchor="middle">FRENTE</text></svg>';}
+  return '<svg viewBox="0 0 120 230" xmlns="http://www.w3.org/2000/svg">'
+   +'<circle cx="60" cy="18" r="11" fill="'+hd+'"/><rect x="44" y="34" width="32" height="8" rx="3" fill="'+c("traps")+'"/>'
+   +'<circle cx="40" cy="48" r="9" fill="'+c("delts")+'"/><circle cx="80" cy="48" r="9" fill="'+c("delts")+'"/>'
+   +'<path d="M46 44 L74 44 L70 78 L50 78 Z" fill="'+c("upperback")+'"/><path d="M50 60 L70 60 L66 92 L54 92 Z" fill="'+c("lats")+'"/>'
+   +'<rect x="30" y="52" width="9" height="24" rx="4" fill="'+c("triceps")+'"/><rect x="81" y="52" width="9" height="24" rx="4" fill="'+c("triceps")+'"/>'
+   +'<rect x="46" y="94" width="13" height="18" rx="5" fill="'+c("glutes")+'"/><rect x="61" y="94" width="13" height="18" rx="5" fill="'+c("glutes")+'"/>'
+   +'<rect x="40" y="114" width="18" height="34" rx="7" fill="'+c("hams")+'"/><rect x="62" y="114" width="18" height="34" rx="7" fill="'+c("hams")+'"/>'
+   +'<rect x="41" y="152" width="15" height="34" rx="6" fill="'+c("calves")+'"/><rect x="64" y="152" width="15" height="34" rx="6" fill="'+c("calves")+'"/>'
+   +'<text x="60" y="224" font-size="9" fill="#7b8da0" text-anchor="middle">COSTAS</text></svg>';
+}
+function renderWorkout(){
+  var split=WK[wSplit];if(wDay>=split.length)wDay=0;var d=split[wDay];
+  document.getElementById("daytabs").innerHTML=split.map(function(x,i){return '<button class="'+(wDay===i?'active':'')+'" data-d="'+i+'">'+x.n.split("—")[0].trim()+'</button>';}).join("");
+  var html='<div style="font-weight:600">'+d.n+'</div><div class="muted" style="margin-bottom:4px">'+d.foco+'</div>';
+  html+='<div class="mwrap">'+mSVG(d.m,"front")+mSVG(d.m,"back")+'</div>';
+  html+=d.ex.map(function(e){return '<div class="ex"><div><div class="nm">'+e.nm+' <span class="sc">'+e.sc+'</span></div>'+(e.cue?'<div class="cue">'+e.cue+'</div>':'')+'</div></div>';}).join("");
+  document.getElementById("wkout").innerHTML=html;
+  document.querySelectorAll("#daytabs button").forEach(function(b){b.onclick=function(){wDay=parseInt(b.dataset.d);renderWorkout();};});
+}
+document.getElementById("wpick").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;wSplit=parseInt(b.dataset.w);wDay=0;document.querySelectorAll("#wpick button").forEach(function(x){x.classList.remove("active");});b.classList.add("active");renderWorkout();});
+
+/* ===== charts ===== */
+function draw(canvas,key,ymin,ymax,goal){
+  var dpr=window.devicePixelRatio||1,W=canvas.clientWidth||600,H=260;
+  canvas.width=W*dpr;canvas.height=H*dpr;var ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  var pad={l:42,r:12,t:14,b:26},maxDays=178;
+  var px=function(d){return pad.l+(W-pad.l-pad.r)*(d/maxDays);},py=function(v){return pad.t+(H-pad.t-pad.b)*(1-(v-ymin)/(ymax-ymin));};
+  ctx.strokeStyle="#e3e9f1";ctx.fillStyle="#5f7081";ctx.font="10px sans-serif";ctx.lineWidth=1;
+  for(var g=0;g<=4;g++){var v=ymin+(ymax-ymin)*g/4,y=py(v);ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();ctx.fillText(v.toFixed(1),6,y+3);}
+  ctx.textAlign="center";for(var d=0;d<=maxDays;d+=28){ctx.fillText(fmtDate(dayDate(d)).slice(0,5),px(d),H-10);}ctx.textAlign="left";
+  var pl=DATA[active],band=(key==="weight")?BAND_W:BAND_F,arr=(key==="weight")?pl.weight:pl.pct;
+  ctx.fillStyle="rgba(28,94,158,.10)";ctx.beginPath();
+  for(var i=0;i<=pl.days;i++){var x=px(i),yy=py(arr[i]+band);i?ctx.lineTo(x,yy):ctx.moveTo(x,yy);}
+  for(var j=pl.days;j>=0;j--){ctx.lineTo(px(j),py(arr[j]-band));}ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#999";ctx.setLineDash([4,4]);ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(pad.l,py(goal));ctx.lineTo(W-pad.r,py(goal));ctx.stroke();ctx.setLineDash([]);
+  [14,20,26].forEach(function(p){var dd=DATA[p],a=(key==="weight")?dd.weight:dd.pct;ctx.strokeStyle=COL[p];ctx.setLineDash(DASH[p]);ctx.lineWidth=(p===active)?3:1.4;ctx.beginPath();for(var i=0;i<=dd.days;i++){var x=px(i),y=py(a[i]);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();});
+  ctx.setLineDash([]);
+  var today=Math.round((new Date()-START)/86400000);
+  if(today>=0&&today<=maxDays){ctx.strokeStyle="#d6453f";ctx.lineWidth=1.4;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(px(today),pad.t);ctx.lineTo(px(today),H-pad.b);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="#d6453f";ctx.fillText("hoje",px(today)+3,pad.t+10);}
+}
+function updateToday(){
+  var pl=DATA[active],d=Math.round((new Date()-START)/86400000);if(d<0)d=0;var c=Math.min(d,pl.days);
+  document.getElementById("t_data").textContent=fmtDate(new Date()).slice(0,5);
+  document.getElementById("t_dia").textContent=d;
+  document.getElementById("t_peso").textContent=pl.weight[c].toFixed(1)+" kg";
+  document.getElementById("t_gord").textContent=pl.pct[c].toFixed(1)+"%";
+  document.getElementById("t_fim").textContent=fmtDate(dayDate(pl.days)).slice(0,5);
+  document.getElementById("t_falta").textContent=(pl.days-d>0?("faltam "+(pl.days-d)+" dias"):"meta atingida");
+}
+function buildTable(){
+  var pl=DATA[active],rows="",today=Math.round((new Date()-START)/86400000);
+  for(var d=0;d<=pl.days;d++){if(d%7===0){rows+='<tr class="wk"><td colspan="5">Semana '+(d/7+1)+'</td></tr>';}
+   var cls=(d===today)?' class="now"':'';rows+='<tr'+cls+'><td>'+fmtDate(dayDate(d))+'</td><td>'+d+'</td><td>'+(Math.floor(d/7)+1)+'</td><td>'+pl.weight[d].toFixed(1)+' kg</td><td>'+pl.pct[d].toFixed(1)+'%</td></tr>';}
+  document.getElementById("dayBody").innerHTML=rows;
+  document.getElementById("planoTit").textContent="· plano de "+active+" semanas";
+  var n=document.querySelector("#dayBody tr.now");if(n)n.scrollIntoView({block:"center"});
+}
+function downloadCSV(){var pl=DATA[active],s="Data,Dia,Semana,Peso_meta_kg,Gordura_meta_pct\n";for(var d=0;d<=pl.days;d++){s+=fmtDate(dayDate(d))+","+d+","+(Math.floor(d/7)+1)+","+pl.weight[d].toFixed(1)+","+pl.pct[d].toFixed(1)+"\n";}var b=new Blob([s],{type:"text/csv"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="metas_diarias_"+active+"sem_lucas.csv";a.click();}
+function renderAll(){draw(document.getElementById("cPeso"),"weight",62,73,64);draw(document.getElementById("cGord"),"fat",10,23,11);updateToday();buildTable();}
+document.getElementById("picker").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;active=parseInt(b.dataset.p);document.querySelectorAll("#picker button").forEach(function(x){x.classList.remove("active");});b.classList.add("active");renderAll();});
+document.getElementById("csvBtn").onclick=downloadCSV;
+window.addEventListener("resize",function(){draw(document.getElementById("cPeso"),"weight",62,73,64);draw(document.getElementById("cGord"),"fat",10,23,11);});
+renderWorkout();renderAll();
+</script>
+</body>
+</html>
